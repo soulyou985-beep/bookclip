@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>cK's bOokcLip</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#f6ebec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="cK's bOokcLip">
+<style>
+:root{--bg:#f6ebec;--card:#fffafa;--ink:#3a2a2d;--sub:#8a7175;--line:#ecd9dc;--accent:#b0485e;--accent-soft:#f3dde2;--star:#d99a1e;--mark:#f0d3d9;--faint:#e9d3d7;
+  --serif:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR","Batang",serif;--sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.wrap{max-width:620px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 20px}
+h1{font:700 22px/1.3 var(--serif);letter-spacing:-.3px}
+h2{font-size:15px;color:var(--sub);font-weight:600;margin:26px 0 10px}
+.date{color:var(--sub);font-size:13px;margin-top:2px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(80,60,30,.05)}
+/* 오늘의 한 줄 */
+.today{margin-top:16px;padding:30px 24px 22px;position:relative}
+.today .mark{font:700 54px/1 var(--serif);color:var(--mark);position:absolute;top:10px;left:16px}
+.today .text{font:500 21px/1.75 var(--serif);white-space:pre-wrap;position:relative;word-break:keep-all}
+.src{margin-top:16px;color:var(--sub);font-size:13.5px}
+.src b{color:var(--ink);font-weight:600}
+.note{margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:13.5px;color:var(--sub)}
+.note::before{content:"💭 "}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px}
+.tools{display:flex;gap:8px;margin-top:16px}
+.tools button{flex:1;padding:10px 4px;border-radius:12px;background:var(--bg);font-size:13px;color:var(--sub)}
+.tools button.on{color:var(--star)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{text-align:center;padding:12px 6px}
+.stat b{display:block;font:700 22px var(--serif)}
+.stat span{font-size:12px;color:var(--sub)}
+/* 목록 */
+.q{padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.q .t{font:500 15.5px/1.65 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.q .m{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12.5px;color:var(--sub)}
+.q .fav{color:var(--star)}
+.book{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left}
+.spine{flex:none;width:44px;height:60px;border-radius:4px 8px 8px 4px;display:grid;place-items:center;color:#fff;font:700 18px var(--serif);box-shadow:inset 4px 0 0 rgba(0,0,0,.15)}
+.book b{display:block;font:600 16px var(--serif)}
+.book small{color:var(--sub);font-size:12.5px}
+.book .n{margin-left:auto;color:var(--accent);font-weight:700}
+.empty{text-align:center;color:var(--sub);padding:40px 10px;font-size:14px}
+.empty b{display:block;font:600 18px var(--serif);color:var(--ink);margin-bottom:6px}
+/* 검색 */
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 폼 */
+.form label{display:block;font-size:13px;color:var(--sub);margin:14px 0 6px;font-weight:600}
+.form input,.form textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.form textarea{min-height:130px;font:16px/1.7 var(--serif);resize:vertical}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;margin-top:18px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-top:10px}
+.btn.danger{background:none;color:#b3432f;border:1px solid #e9c7bf;margin-top:10px}
+.form .favtog{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.back{color:var(--accent);font-weight:600;padding:4px 0;margin-bottom:6px}
+/* 탭 */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--sub);padding:4px 0}
+nav button i{font-style:normal;font-size:20px;line-height:1.3}
+nav button.on{color:var(--accent);font-weight:700}
+nav .add i{background:var(--accent);color:var(--card);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;margin-top:-22px;box-shadow:0 4px 12px rgba(138,90,59,.35)}
+/* 이미지 시트 */
+.sheet{position:fixed;inset:0;background:rgba(30,20,10,.55);display:flex;align-items:flex-end;z-index:9}
+.sheet .in{background:var(--bg);width:100%;max-width:620px;margin:0 auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet canvas{width:100%;border-radius:12px;display:block}
+.themes{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.themes button{width:34px;height:34px;border-radius:50%;border:2px solid transparent}
+.themes button.on{border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+.sig{position:absolute;top:calc(8px + env(safe-area-inset-top));right:14px;font:italic 10.5px/1 var(--sans);letter-spacing:.3px;color:var(--faint);pointer-events:none;user-select:none;z-index:1}
+.brand{font:800 24px/1.25 var(--sans);letter-spacing:-.2px;color:var(--accent)}
+.brand span{color:var(--sub);font-weight:500}
+.quick{margin-top:16px;padding:14px 16px}
+.quick .cur{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.quick .cur b{font:600 15px var(--serif);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick .cur button{margin-left:auto;font-size:13px;color:var(--accent);font-weight:600;flex:none}
+.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.qbtns button{padding:13px 6px;border-radius:14px;background:var(--accent);color:var(--card);font-weight:700;font-size:14.5px}
+.qbtns button+button{background:var(--accent-soft);color:var(--accent)}
+.inbox{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;padding:11px 14px;border-radius:12px;background:var(--bg);font-size:14px;font-weight:600;color:var(--accent)}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.thumb{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0}
+.thumb img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.thumb span{display:block;padding:8px 10px;font-size:12.5px;color:var(--sub)}
+.photo{width:100%;border-radius:14px;display:block;border:1px solid var(--line);background:var(--card)}
+.photo.ref{max-height:42vh;object-fit:contain;cursor:zoom-in}
+.photo.ref.big{max-height:none;cursor:zoom-out}
+.lbl{display:flex;align-items:center;justify-content:space-between}
+.pastebtn{font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 12px}
+details.more{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+details.more summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+.themeset{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.themeset button{border:2px solid var(--line);border-radius:14px;padding:10px 4px 8px;font-size:12.5px;color:var(--sub);background:var(--card)}
+.themeset button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.themeset i{display:block;height:28px;border-radius:8px;margin-bottom:6px;border:1px solid rgba(0,0,0,.08)}
+.form .favtog input{width:auto}
+.credit{text-align:center;color:#a99c8e;font-style:italic;font-size:13px;margin-top:30px}
+.small{font-size:12.5px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="sig" aria-hidden="true">Designed by cK</div>
+<main class="wrap" id="app"></main>
+<nav id="nav">
+  <button data-tab="today"><i>☀︎</i>오늘</button>
+  <button data-tab="shelf"><i>📚</i>책장</button>
+  <button data-tab="edit" class="add"><i>＋</i>기록</button>
+  <button data-tab="search"><i>🔍</i>찾기</button>
+  <button data-tab="settings"><i>⚙︎</i>설정</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 데이터 =====
+const KEY="quote-book-v1";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const SAMPLE=()=>{const b1=uid(),b2=uid();return{books:[
+  {id:b1,title:"젊은 베르테르의 슬픔",author:"괴테",sample:true},
+  {id:b2,title:"파우스트",author:"괴테",sample:true}],
+ quotes:[
+  {id:uid(),bookId:b1,text:"떠나와서 얼마나 기쁜지!",page:"",note:"예시 문장이에요. 설정에서 지울 수 있어요.",tags:["예시","시작"],fav:true,at:Date.now()-3e8,sample:true},
+  {id:uid(),bookId:b1,text:"자연만이 무한히 풍요롭고, 자연만이 위대한 예술가를 만든다.",page:"",note:"",tags:["예시","자연"],fav:false,at:Date.now()-2e8,sample:true},
+  {id:uid(),bookId:b2,text:"사람은 노력하는 한 방황한다.",page:"",note:"방황은 노력하고 있다는 증거.",tags:["예시","용기"],fav:true,at:Date.now()-1e8,sample:true}]};};
+let D; try{D=JSON.parse(localStorage.getItem(KEY));}catch{} if(!D||!D.quotes) D=SAMPLE(); if(!("current" in D)) D.current="";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch{toast("저장 공간이 부족해요");}};
+save();
+const bookOf=q=>D.books.find(b=>b.id===q.bookId)||{title:"(책 없음)",author:""};
+const qsOf=b=>D.quotes.filter(q=>q.bookId===b.id).sort((a,c)=>(+a.page||0)-(+c.page||0)||a.at-c.at);
+const allTags=()=>[...new Set(D.quotes.flatMap(q=>q.tags||[]))].sort();
+
+// ===== 배경 테마 =====
+const PAL={
+  blossom:{name:"벚꽃",bg:"#f6ebec",card:"#fffafa",ink:"#3a2a2d",sub:"#8a7175",line:"#ecd9dc",accent:"#b0485e",soft:"#f3dde2",mark:"#f0d3d9",faint:"#e9d3d7"},
+  sky:{name:"하늘",bg:"#e6f0fa",card:"#fbfdff",ink:"#1c2b3b",sub:"#5f7388",line:"#d2e1ef",accent:"#2d6fb3",soft:"#dae8f6",mark:"#cde0f2",faint:"#cfdeed"},
+  forest:{name:"숲",bg:"#e9efe8",card:"#fbfdfb",ink:"#1f2a24",sub:"#66746b",line:"#d6e0d7",accent:"#2f5d4a",soft:"#dbe8e0",mark:"#cfe0d5",faint:"#d3dfd4"},
+  night:{name:"밤",bg:"#1b1e23",card:"#262a31",ink:"#ece8df",sub:"#a39d92",line:"#363b44",accent:"#d9a35b",soft:"#3a3328",mark:"#3b3a34",faint:"#2c3038"},
+  paper:{name:"종이",bg:"#f4efe6",card:"#fffdf8",ink:"#2b2621",sub:"#7a7066",line:"#e6ddcf",accent:"#8a5a3b",soft:"#f1e4d8",mark:"#ecdcc9",faint:"#e3d9ca"}};
+function applyTheme(){
+  const t=PAL[D.theme]||PAL.blossom, r=document.documentElement.style;
+  [["bg","bg"],["card","card"],["ink","ink"],["sub","sub"],["line","line"],["accent","accent"],["accent-soft","soft"],["mark","mark"],["faint","faint"]].forEach(([v,k])=>r.setProperty("--"+v,t[k]));
+  document.querySelector('meta[name=theme-color]').content=t.bg;
+}
+applyTheme();
+
+// ===== 사진 정리함 (휴대폰 안 IndexedDB에 저장) =====
+let PH=[];
+const idb=new Promise((res,rej)=>{try{const r=indexedDB.open("quote-book",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);}catch(e){rej(e);}});
+const tx=async(mode,fn)=>{const db=await idb;return new Promise((res,rej)=>{const t=db.transaction("photos",mode);const st=t.objectStore("photos");const out=fn(st);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error);});};
+async function loadPhotos(){ try{ const all=await tx("readonly",st=>st.getAll()); PH=(all||[]).sort((a,b)=>b.at-a.at);}catch{PH=[];} render(); }
+async function addPhoto(file){
+  const url=URL.createObjectURL(file); const img=new Image(); img.src=url; await img.decode();
+  const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
+  c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+  const rec={id:uid(),at:Date.now(),bookId:D.current||"",data:c.toDataURL("image/jpeg",.75)};
+  await tx("readwrite",st=>st.put(rec)); await loadPhotos(); toast("사진을 정리함에 넣었어요 📷");
+}
+async function delPhoto(id){ await tx("readwrite",st=>st.delete(id)); await loadPhotos(); }
+const photoIn=document.createElement("input"); photoIn.type="file"; photoIn.accept="image/*"; photoIn.hidden=true; document.body.appendChild(photoIn);
+photoIn.onchange=async()=>{ const f=photoIn.files[0]; photoIn.value=""; if(!f) return; try{ await addPhoto(f);}catch{ toast("사진을 저장하지 못했어요"); } };
+const curBook=()=>D.books.find(b=>b.id===D.current)||null;
+async function readClip(){ try{ return (await navigator.clipboard.readText()||"").trim(); }catch{ return ""; } }
+
+// ===== 공통 =====
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1700);}
+const COLORS=["#8a5a3b","#3f6b5a","#2f4d7a","#7a3f55","#6b5a2f","#4a4a6b","#a0522d","#2f6b6b"];
+const colorOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length];};
+const todayKey=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();};
+const fmtDate=t=>{const d=new Date(t);return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;};
+
+let tab="today", sub=null, offset=0, sFilter={q:"",tag:"",fav:false};
+function go(t,s){tab=t;sub=s||null;render();window.scrollTo(0,0);}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+
+function quoteCard(q){const b=bookOf(q);
+  return `<div class="card q" data-q="${q.id}"><div class="t">${esc(q.text)}</div>
+  <div class="m"><span>${esc(b.title)}${q.page?` · ${esc(q.page)}쪽`:""}</span><span class="fav">${q.fav?"★":""}</span></div></div>`;}
+function bindQuoteCards(){document.querySelectorAll("[data-q]").forEach(el=>el.onclick=()=>go("view",el.dataset.q));}
+
+// ===== 화면: 오늘 =====
+function pickToday(){
+  if(!D.quotes.length) return null;
+  const list=D.quotes.slice().sort((a,b)=>a.at-b.at);
+  return list[(todayKey()+offset)%list.length];
+}
+function vToday(){
+  const d=new Date(), q=pickToday(), cb=curBook();
+  const head=`<h1 class="brand">cK's bOokcLip</h1><div class="date">${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일</div>
+  <div class="card quick">
+    <div class="cur">📖 지금 읽는 책 <b>${cb?`『${esc(cb.title)}』`:"아직 없음"}</b><button id="chgBook">${cb?"바꾸기":"정하기"}</button></div>
+    <div class="qbtns"><button id="qPaste">📋 붙여넣어 저장</button><button id="qPhoto">📷 사진 찍어 두기</button></div>
+    ${PH.length?`<button class="inbox" id="qInbox"><span>🗂 정리할 사진 ${PH.length}장</span><span>→</span></button>`:""}
+  </div>`;
+  if(!q) return head+`<div class="card empty" style="margin-top:16px"><b>아직 기록한 문장이 없어요</b>아래 ＋ 버튼으로 첫 문장을 남겨 보세요.</div>`;
+  const b=bookOf(q), recent=D.quotes.slice().sort((a,c)=>c.at-a.at).slice(0,5);
+  return head+`
+  <div class="card today"><span class="mark">“</span>
+    <div class="text">${esc(q.text)}</div>
+    <div class="src">— <b>${esc(b.title)}</b>${b.author?`, ${esc(b.author)}`:""}${q.page?` · ${esc(q.page)}쪽`:""}</div>
+    ${q.note?`<div class="note">${esc(q.note)}</div>`:""}
+    ${(q.tags||[]).length?`<div class="tags">${q.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</div>`:""}
+    <div class="tools">
+      <button id="tFav" class="${q.fav?"on":""}">${q.fav?"★ 즐겨찾기":"☆ 즐겨찾기"}</button>
+      <button id="tNext">↻ 다른 문장</button>
+      <button id="tImg">🖼 이미지</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="card stat"><b>${D.books.length}</b><span>책</span></div>
+    <div class="card stat"><b>${D.quotes.length}</b><span>문장</span></div>
+    <div class="card stat"><b>${D.quotes.filter(x=>x.fav).length}</b><span>즐겨찾기</span></div>
+  </div>
+  <h2>최근 기록</h2>${recent.map(quoteCard).join("")}`;
+}
+function bQuick(){
+  $("#chgBook").onclick=()=>{ D.books.length?go("pick"):go("edit"); };
+  $("#qPhoto").onclick=()=>photoIn.click();
+  const ib=$("#qInbox"); if(ib) ib.onclick=()=>go("inbox");
+  $("#qPaste").onclick=async()=>{
+    const t=await readClip(), cb=curBook();
+    if(!t){ go("edit",{paste:true}); toast("복사한 문장이 없어요. 칸을 길게 눌러 붙여넣어 주세요"); return; }
+    if(!cb){ go("edit",{text:t}); toast("어떤 책인지만 적어 주세요"); return; }
+    const nq={id:uid(),at:Date.now(),bookId:cb.id,text:t,page:"",note:"",tags:[],fav:false};
+    D.quotes.push(nq); save(); toast(`『${cb.title}』에 저장했어요 ✍️`); go("view",nq.id);
+  };
+}
+function bToday(){
+  bQuick();
+  const q=pickToday(); if(!q) return;
+  $("#tFav").onclick=()=>{q.fav=!q.fav;save();render();};
+  $("#tNext").onclick=()=>{offset++;render();};
+  $("#tImg").onclick=()=>openImage(q);
+  bindQuoteCards();
+}
+
+// ===== 화면: 문장 보기 =====
+function vView(){
+  const q=D.quotes.find(x=>x.id===sub); if(!q){tab="today";return vToday();}
+  const b=bookOf(q);
+  return `<button class="back" id="bk">← 뒤로</button>
+  <div class="card today"><span class="mark">“</span><div class="text">${esc(q.text)}</div>
+    <div class="src">— <b>${esc(b.title)}</b>${b.author?`, ${esc(b.author)}`:""}${q.page?` · ${esc(q.page)}쪽`:""}</div>
+    ${q.note?`<div class="note">${esc(q.note)}</div>`:""}
+    ${(q.tags||[]).length?`<div class="tags">${q.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</div>`:""}
+    <div class="small" style="margin-top:12px">${fmtDate(q.at)} 기록</div>
+    <div class="tools"><button id="tFav" class="${q.fav?"on":""}">${q.fav?"★ 즐겨찾기":"☆ 즐겨찾기"}</button>
+      <button id="tEdit">✎ 고치기</button><button id="tImg">🖼 이미지</button></div>
+  </div>
+  <button class="btn ghost" id="tBook">『${esc(b.title)}』 문장 모두 보기</button>`;
+}
+function bView(){
+  const q=D.quotes.find(x=>x.id===sub); if(!q) return;
+  $("#bk").onclick=()=>{const p=window._prev||{tab:"today"}; go(p.tab,p.sub);};
+  $("#tFav").onclick=()=>{q.fav=!q.fav;save();render();};
+  $("#tEdit").onclick=()=>go("edit",q.id);
+  $("#tImg").onclick=()=>openImage(q);
+  $("#tBook").onclick=()=>go("book",q.bookId);
+}
+
+// ===== 화면: 책장 =====
+function vShelf(){
+  if(!D.books.length) return `<h1>내 책장</h1><div class="card empty" style="margin-top:16px"><b>책장이 비어 있어요</b>문장을 기록하면 책이 자동으로 꽂혀요.</div>`;
+  const books=D.books.map(b=>({b,n:qsOf(b).length,last:Math.max(0,...qsOf(b).map(q=>q.at))})).sort((x,y)=>y.last-x.last);
+  return `<h1>내 책장</h1><div class="date">책 ${D.books.length}권 · 문장 ${D.quotes.length}개</div><div style="margin-top:16px">`+
+    books.map(({b,n})=>`<button class="card book" data-b="${b.id}"><span class="spine" style="background:${colorOf(b.title)}">${esc(b.title.trim()[0]||"책")}</span>
+      <span><b>${esc(b.title)}</b><small>${esc(b.author||"저자 미상")}</small></span><span class="n">${n}</span></button>`).join("")+`</div>`;
+}
+function bShelf(){document.querySelectorAll("[data-b]").forEach(el=>el.onclick=()=>go("book",el.dataset.b));}
+function vBook(){
+  const b=D.books.find(x=>x.id===sub); if(!b){tab="shelf";return vShelf();}
+  const qs=qsOf(b);
+  return `<button class="back" data-go-shelf>← 책장</button>
+  <div class="card book" style="cursor:default"><span class="spine" style="background:${colorOf(b.title)}">${esc(b.title.trim()[0]||"책")}</span>
+    <span><b>${esc(b.title)}</b><small>${esc(b.author||"저자 미상")} · 문장 ${qs.length}개</small></span></div>
+  <div style="margin-top:6px">${qs.map(quoteCard).join("")||`<div class="empty">이 책의 문장이 없어요</div>`}</div>
+  <button class="btn" id="addHere">＋ 이 책에 문장 추가</button>
+  <button class="btn ghost" id="rename">책 이름·저자 고치기</button>
+  <button class="btn danger" id="delBook">책과 문장 모두 지우기</button>`;
+}
+function bBook(){
+  const b=D.books.find(x=>x.id===sub); if(!b) return;
+  document.querySelector("[data-go-shelf]").onclick=()=>go("shelf");
+  bindQuoteCards();
+  $("#addHere").onclick=()=>go("edit",{bookId:b.id});
+  $("#rename").onclick=()=>{const t=prompt("책 제목",b.title); if(t===null||!t.trim()) return; const a=prompt("저자",b.author||""); b.title=t.trim(); if(a!==null) b.author=a.trim(); save(); render();};
+  $("#delBook").onclick=()=>{ if(!confirm(`『${b.title}』과 문장 ${qsOf(b).length}개를 지울까요?`)) return;
+    D.quotes=D.quotes.filter(q=>q.bookId!==b.id); D.books=D.books.filter(x=>x!==b); save(); toast("지웠어요"); go("shelf"); };
+}
+
+// ===== 화면: 기록하기 =====
+function vEdit(){
+  const q=typeof sub==="string"?D.quotes.find(x=>x.id===sub):null, o=(sub&&typeof sub==="object")?sub:{};
+  const ph=o.photoId?PH.find(x=>x.id===o.photoId):null;
+  const pre=q?bookOf(q):D.books.find(b=>b.id===(o.bookId||(ph&&ph.bookId)||D.current))||null;
+  return `<h1>${q?"문장 고치기":"한 줄 기록하기"}</h1>
+  ${ph?`<img class="photo ref" id="refImg" src="${ph.data}" alt="찍어 둔 페이지" style="margin-top:12px"><div class="small" style="margin-top:6px">💡 사진 속 글자를 길게 누르면 선택·복사할 수 있어요 (아이폰 라이브 텍스트)</div>`:""}
+  <div class="form">
+    <div class="lbl"><label>마음에 남은 문장 *</label><button class="pastebtn" id="fPaste">📋 붙여넣기</button></div>
+    <textarea id="fText" placeholder="책에서 마음에 든 문장을 적거나 붙여넣어 주세요">${esc(q?q.text:(o.text||""))}</textarea>
+    <label>책 제목 *</label><input id="fTitle" list="titles" value="${esc(pre?pre.title:"")}" placeholder="예) 데미안">
+    <datalist id="titles">${D.books.map(b=>`<option value="${esc(b.title)}">`).join("")}</datalist>
+    <details class="more" ${q&&(q.page||q.note||(q.tags||[]).length)?"open":""}><summary>＋ 쪽 · 저자 · 생각 · 태그 더 적기 (나중에 해도 돼요)</summary>
+      <div class="row2">
+        <div><label>저자</label><input id="fAuthor" value="${esc(pre?pre.author||"":"")}" placeholder="예) 헤르만 헤세"></div>
+        <div><label>쪽</label><input id="fPage" inputmode="numeric" value="${esc(q?q.page:"")}" placeholder="123"></div>
+      </div>
+      <label>내 생각 한 줄</label><input id="fNote" value="${esc(q?q.note:"")}" placeholder="이 문장이 왜 좋았나요?">
+      <label>태그 (쉼표로 구분)</label><input id="fTags" value="${esc(q?(q.tags||[]).join(", "):"")}" placeholder="용기, 가족, 일">
+      ${allTags().length?`<div class="chips" id="tagPick">${allTags().slice(0,14).map(t=>`<button class="chip" data-t="${esc(t)}">#${esc(t)}</button>`).join("")}</div>`:""}
+    </details>
+    <label class="favtog"><input type="checkbox" id="fFav" ${q&&q.fav?"checked":""}> ★ 즐겨찾기에 넣기</label>
+    ${ph?`<label class="favtog"><input type="checkbox" id="fDelPh" checked> 저장하면 정리함에서 이 사진 지우기</label>`:""}
+    <button class="btn" id="fSave">저장하기</button>
+    ${q?`<button class="btn danger" id="fDel">이 문장 지우기</button>`:""}
+  </div>`;
+}
+function bEdit(){
+  const q=typeof sub==="string"?D.quotes.find(x=>x.id===sub):null, o=(sub&&typeof sub==="object")?sub:{};
+  $("#fPaste").onclick=async e=>{e.preventDefault(); const t=await readClip();
+    if(!t){ $("#fText").focus(); toast("칸을 길게 눌러 '붙여넣기'를 골라 주세요"); return; }
+    const ta=$("#fText"); ta.value=ta.value.trim()?ta.value.trim()+"\n"+t:t; toast("붙여넣었어요"); };
+  if(o.paste) setTimeout(()=>$("#fText").focus(),100);
+  const ri=$("#refImg"); if(ri) ri.onclick=()=>ri.classList.toggle("big");
+  $("#fTitle").addEventListener("change",()=>{const b=D.books.find(x=>x.title===$("#fTitle").value.trim()); if(b&&!$("#fAuthor").value) $("#fAuthor").value=b.author||"";});
+  document.querySelectorAll("#tagPick .chip").forEach(c=>c.onclick=e=>{e.preventDefault();
+    const cur=$("#fTags").value.split(",").map(s=>s.trim()).filter(Boolean); if(!cur.includes(c.dataset.t)) cur.push(c.dataset.t); $("#fTags").value=cur.join(", ");});
+  $("#fSave").onclick=async()=>{
+    const text=$("#fText").value.trim(), title=$("#fTitle").value.trim(), author=$("#fAuthor").value.trim();
+    if(!text) return toast("문장을 적어 주세요"); if(!title) return toast("책 제목을 적어 주세요");
+    let b=D.books.find(x=>x.title===title);
+    if(!b){ b={id:uid(),title,author}; D.books.push(b); } else if(author) b.author=author;
+    D.current=b.id;
+    const data={bookId:b.id,text,page:$("#fPage").value.trim(),note:$("#fNote").value.trim(),
+      tags:[...new Set($("#fTags").value.split(",").map(s=>s.trim().replace(/^#/,"")).filter(Boolean))],fav:$("#fFav").checked};
+    let id;
+    if(q){ const old=q.bookId; Object.assign(q,data); delete q.sample; id=q.id; if(old!==b.id&&!D.quotes.some(x=>x.bookId===old)) D.books=D.books.filter(x=>x.id!==old); }
+    else { id=uid(); D.quotes.push({id,at:Date.now(),...data}); }
+    save(); toast(q?"고쳤어요":"기록했어요 ✍️");
+    if(o.photoId && $("#fDelPh") && $("#fDelPh").checked){ await delPhoto(o.photoId); }
+    go("view",id);
+  };
+  if(q) $("#fDel").onclick=()=>{ if(!confirm("이 문장을 지울까요?")) return; D.quotes=D.quotes.filter(x=>x!==q);
+    if(!D.quotes.some(x=>x.bookId===q.bookId)){ D.books=D.books.filter(x=>x.id!==q.bookId); if(D.current===q.bookId) D.current=""; } save(); toast("지웠어요"); go("today"); };
+}
+
+// ===== 화면: 지금 읽는 책 고르기 =====
+function vPick(){
+  return `<button class="back" id="bk2">← 오늘</button><h1>지금 읽는 책</h1><div class="date">빠른 기록은 이 책에 저장돼요</div><div style="margin-top:16px">`+
+    D.books.map(b=>`<button class="card book" data-pick="${b.id}"><span class="spine" style="background:${colorOf(b.title)}">${esc(b.title.trim()[0]||"책")}</span>
+      <span><b>${esc(b.title)}</b><small>${esc(b.author||"저자 미상")}</small></span><span class="n">${D.current===b.id?"✓":""}</span></button>`).join("")+
+    `</div><button class="btn ghost" id="newBook">＋ 새 책으로 첫 문장 기록하기</button>`;
+}
+function bPick(){
+  $("#bk2").onclick=()=>go("today");
+  document.querySelectorAll("[data-pick]").forEach(el=>el.onclick=()=>{D.current=el.dataset.pick;save();toast("지금 읽는 책을 바꿨어요");go("today");});
+  $("#newBook").onclick=()=>{D.current="";save();go("edit",{fresh:true});};
+}
+
+// ===== 화면: 사진 정리함 =====
+function vInbox(){
+  if(!PH.length) return `<button class="back" id="bk3">← 오늘</button><h1>사진 정리함</h1><div class="card empty" style="margin-top:16px"><b>정리할 사진이 없어요</b>책을 읽다가 '📷 사진 찍어 두기'로 페이지를 찍어 두세요.</div>`;
+  return `<button class="back" id="bk3">← 오늘</button><h1>사진 정리함</h1><div class="date">시간 날 때 문장으로 옮겨 보세요 · ${PH.length}장</div>
+  <div class="thumbs">${PH.map(p=>{const b=D.books.find(x=>x.id===p.bookId);
+    return `<button class="thumb" data-ph="${p.id}"><img src="${p.data}" alt="찍어 둔 페이지"><span>${fmtDate(p.at)}${b?` · ${esc(b.title)}`:""}</span></button>`;}).join("")}</div>
+  <button class="btn ghost" id="morePh">📷 사진 더 찍기</button>`;
+}
+function bInbox(){
+  $("#bk3").onclick=()=>go("today");
+  const m=$("#morePh"); if(m) m.onclick=()=>photoIn.click();
+  document.querySelectorAll("[data-ph]").forEach(el=>el.onclick=()=>go("photo",el.dataset.ph));
+}
+function vPhoto(){
+  const p=PH.find(x=>x.id===sub); if(!p){tab="inbox";return vInbox();}
+  return `<button class="back" id="bk4">← 정리함</button>
+  <img class="photo" src="${p.data}" alt="찍어 둔 페이지"><div class="small" style="margin-top:6px">💡 글자를 길게 눌러 선택·복사할 수 있어요</div>
+  <button class="btn" id="toQuote">✍️ 문장으로 옮기기</button>
+  <button class="btn danger" id="delPh">사진 지우기</button>`;
+}
+function bPhoto(){
+  const p=PH.find(x=>x.id===sub); if(!p) return;
+  $("#bk4").onclick=()=>go("inbox");
+  $("#toQuote").onclick=()=>go("edit",{photoId:p.id,bookId:p.bookId});
+  $("#delPh").onclick=async()=>{ if(!confirm("이 사진을 지울까요?")) return; await delPhoto(p.id); toast("지웠어요"); go("inbox"); };
+}
+
+// ===== 화면: 찾기 =====
+function vSearch(){
+  return `<h1>문장 찾기</h1>
+  <input class="search" id="sq" placeholder="단어, 책 제목, 저자로 찾기" value="${esc(sFilter.q)}" style="margin-top:14px">
+  <div class="chips"><button class="chip ${sFilter.fav?"on":""}" id="sFav">★ 즐겨찾기만</button>
+    ${allTags().map(t=>`<button class="chip ${sFilter.tag===t?"on":""}" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>
+  <div id="sRes"></div>`;
+}
+function bSearch(){
+  const run=()=>{const k=sFilter.q.trim().toLowerCase();
+    const r=D.quotes.filter(q=>{const b=bookOf(q);
+      return (!sFilter.fav||q.fav)&&(!sFilter.tag||(q.tags||[]).includes(sFilter.tag))&&
+        (!k||[q.text,q.note,b.title,b.author,(q.tags||[]).join(" ")].join(" ").toLowerCase().includes(k));}).sort((a,b)=>b.at-a.at);
+    $("#sRes").innerHTML=`<div class="small" style="margin-bottom:8px">${r.length}개 문장</div>`+(r.map(quoteCard).join("")||`<div class="empty">찾는 문장이 없어요</div>`);
+    bindQuoteCards();};
+  $("#sq").oninput=e=>{sFilter.q=e.target.value;run();};
+  $("#sFav").onclick=()=>{sFilter.fav=!sFilter.fav;render();};
+  document.querySelectorAll("[data-tag]").forEach(c=>c.onclick=()=>{sFilter.tag=sFilter.tag===c.dataset.tag?"":c.dataset.tag;render();});
+  run();
+}
+
+// ===== 화면: 설정 =====
+function vSettings(){
+  const ns=D.quotes.filter(q=>q.sample).length;
+  return `<h1>설정</h1>
+  <h2>배경 색</h2>
+  <div class="themeset">${Object.entries(PAL).map(([k,t])=>`<button data-theme="${k}" class="${(D.theme||"blossom")===k?"on":""}"><i style="background:${t.bg};box-shadow:inset 0 -10px 0 ${t.accent}"></i>${t.name}</button>`).join("")}</div>
+  <h2>백업</h2>
+  <div class="card"><div class="small">기록은 이 휴대폰에만 저장돼요. 휴대폰을 바꾸거나 사파리 데이터를 지우기 전에 꼭 백업 파일을 저장해 두세요. (정리함의 사진은 백업에 들어가지 않아요)</div>
+    <button class="btn" id="exp">백업 파일 저장하기</button>
+    <button class="btn ghost" id="imp">백업 파일 불러오기</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+  <h2>정리</h2>
+  <div class="card">
+    ${ns?`<button class="btn ghost" id="delSample" style="margin-top:0">예시 문장 ${ns}개 지우기</button>`:`<div class="small">예시 문장은 이미 지웠어요.</div>`}
+    <button class="btn danger" id="wipe">모든 기록 지우기</button></div>
+  <p class="credit">Designed by cK</p>`;
+}
+function bSettings(){
+  document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{D.theme=b.dataset.theme;save();applyTheme();render();});
+  $("#exp").onclick=async()=>{
+    const name=`bOokcLip_백업_${todayKey()}.json`, blob=new Blob([JSON.stringify(D,null,1)],{type:"application/json"});
+    const file=new File([blob],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:"cK's bOokcLip 백업"}); return; }catch(e){ if(e.name==="AbortError") return; } }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast("백업 파일을 저장했어요");
+  };
+  $("#imp").onclick=()=>$("#impFile").click();
+  $("#impFile").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+    try{ const n=JSON.parse(await f.text()); if(!n.quotes||!n.books) throw 0;
+      let add=0; const ids=new Set(D.quotes.map(q=>q.id));
+      n.books.forEach(b=>{ if(!D.books.some(x=>x.id===b.id)){ const same=D.books.find(x=>x.title===b.title); if(same){ n.quotes.forEach(q=>{if(q.bookId===b.id)q.bookId=same.id;}); } else D.books.push(b);} });
+      n.quotes.forEach(q=>{ if(!ids.has(q.id)){ D.quotes.push(q); add++; } });
+      save(); toast(`문장 ${add}개를 불러왔어요`); render();
+    }catch{ toast("백업 파일을 읽을 수 없어요"); } e.target.value=""; };
+  const ds=$("#delSample"); if(ds) ds.onclick=()=>{ D.quotes=D.quotes.filter(q=>!q.sample); D.books=D.books.filter(b=>!b.sample||D.quotes.some(q=>q.bookId===b.id)); save(); toast("예시를 지웠어요"); render(); };
+  $("#wipe").onclick=()=>{ if(!confirm("모든 책과 문장을 지울까요? 되돌릴 수 없어요.")) return; D={books:[],quotes:[],theme:D.theme}; save(); toast("모두 지웠어요"); go("today"); };
+}
+
+// ===== 이미지 카드 =====
+const THEMES=[{bg:"#f6ebec",ink:"#3a2a2d",sub:"#8a7175",mk:"#efd2d8"},{bg:"#e6f0fa",ink:"#1c2b3b",sub:"#5f7388",mk:"#cde0f2"},{bg:"#e9efe8",ink:"#1f2a24",sub:"#5d6e63",mk:"#cfe0d5"},{bg:"#f4efe6",ink:"#2b2621",sub:"#8a7a6a",mk:"#e3d3c0"},{bg:"#1b1e23",ink:"#ece8df",sub:"#a39d92",mk:"#3b3a34"}];
+function wrapLines(ctx,text,maxW){
+  const out=[]; text.split("\n").forEach(par=>{ let line=""; const words=par.split(/(\s+)/);
+    for(const w of words){ const test=line+w; if(ctx.measureText(test).width>maxW&&line.trim()){ out.push(line.trim()); line=w.trimStart();
+        while(ctx.measureText(line).width>maxW){ let i=line.length; while(i>1&&ctx.measureText(line.slice(0,i)).width>maxW) i--; out.push(line.slice(0,i)); line=line.slice(i);} }
+      else line=test; }
+    out.push(line.trim()); }); return out;
+}
+function drawCard(cv,q,th){
+  const W=1080,H=1350,ctx=cv.getContext("2d"); cv.width=W; cv.height=H; const b=bookOf(q);
+  ctx.fillStyle=th.bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=th.mk; ctx.font=`700 260px ${getComputedStyle(document.body).getPropertyValue("--serif")}`; ctx.fillText("“",70,330);
+  let size=60; const serif=getComputedStyle(document.body).getPropertyValue("--serif"); let lines;
+  for(;size>=34;size-=2){ ctx.font=`500 ${size}px ${serif}`; lines=wrapLines(ctx,q.text,W-220); if(lines.length*size*1.65<H-560) break; }
+  const lh=size*1.65, top=(H-lines.length*lh)/2-40;
+  ctx.fillStyle=th.ink; lines.forEach((l,i)=>ctx.fillText(l,110,top+i*lh+size));
+  ctx.fillStyle=th.sub; ctx.font=`600 36px ${serif}`;
+  const src=`— ${b.title}${b.author?", "+b.author:""}${q.page?" · "+q.page+"쪽":""}`;
+  wrapLines(ctx,src,W-220).slice(0,2).forEach((l,i)=>ctx.fillText(l,110,top+lines.length*lh+90+i*50));
+  ctx.font=`400 28px ${getComputedStyle(document.body).getPropertyValue("--sans")}`; ctx.fillText("cK's bOokcLip",110,H-90);
+}
+function openImage(q){
+  let th=0; const el=document.createElement("div"); el.className="sheet";
+  el.innerHTML=`<div class="in"><canvas id="cv"></canvas>
+    <div class="themes">${THEMES.map((t,i)=>`<button data-th="${i}" style="background:${t.bg}" class="${i?"":"on"}"></button>`).join("")}</div>
+    <button class="btn" id="shareImg" style="margin-top:4px">공유 / 저장하기</button><button class="btn ghost" id="closeImg">닫기</button></div>`;
+  document.body.appendChild(el); const cv=el.querySelector("#cv"); drawCard(cv,q,THEMES[0]);
+  el.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{th=+b.dataset.th; el.querySelectorAll("[data-th]").forEach(x=>x.classList.toggle("on",x===b)); drawCard(cv,q,THEMES[th]);});
+  el.querySelector("#closeImg").onclick=()=>el.remove(); el.onclick=e=>{if(e.target===el) el.remove();};
+  el.querySelector("#shareImg").onclick=()=>cv.toBlob(async blob=>{
+    const file=new File([blob],"bOokcLip.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; } }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="bOokcLip.png"; a.click(); toast("이미지를 저장했어요");
+  },"image/png");
+}
+
+// ===== 렌더 =====
+const VIEWS={pick:[vPick,bPick],inbox:[vInbox,bInbox],photo:[vPhoto,bPhoto],today:[vToday,bToday],view:[vView,bView],shelf:[vShelf,bShelf],book:[vBook,bBook],edit:[vEdit,bEdit],search:[vSearch,bSearch],settings:[vSettings,bSettings]};
+function render(){
+  if(["today","shelf","search","book"].includes(tab)) window._prev={tab,sub};
+  const [v,b]=VIEWS[tab]; $("#app").innerHTML=v(); b();
+  const pt=window._prev?window._prev.tab:"today"; const navTab=({view:pt==="book"?"shelf":pt,book:"shelf",pick:"today",inbox:"today",photo:"today"})[tab]||tab;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.tab===navTab));
+}
+render(); loadPhotos();
+if("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
